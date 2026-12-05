@@ -1,0 +1,11 @@
+# HTTPS for the API. Caddy gets and renews the certificate automatically once API_DOMAIN's
+# DNS points at this server. SSE (the price stream) needs no extra settings.
+{$API_DOMAIN} {
+	encode gzip
+
+	# Internal request counters; not for the public.
+	@metrics path /metrics /metrics/*
+	respond @metrics 404
+
+	reverse_proxy api:8080
+}

@@ -1,0 +1,3 @@
+
+# alternate Next build dirs (e.g. NEXT_DIST_DIR=.next-e2e)
+.next-*/

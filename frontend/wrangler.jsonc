@@ -1,0 +1,36 @@
+// Cloudflare Workers config for the web app (built with the OpenNext adapter).
+// Server-side settings (API_BASE_URL, GOOGLE_CLIENT_ID, SESSION_ENCRYPTION_KEY) go in the Worker's
+// Variables and Secrets. NEXT_PUBLIC_GOOGLE_CLIENT_ID is inlined at build time, so set it as a
+// build variable (or in the shell running `npm run cf:deploy`).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "papermarket-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "papermarket-web"
+    }
+  ],
+  // Runtime settings (not secrets). Secrets: SESSION_ENCRYPTION_KEY via
+  // `npx wrangler secret put <NAME>`.
+  // Custom domain (Cloudflare creates the DNS record and certificate). workers.dev is off so the app
+  // has one origin: the API's CORS list (WEB_ORIGIN) names it.
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "gethigh.priyazsh.me", "custom_domain": true }
+  ],
+  "vars": {
+    "API_BASE_URL": "https://paperapi.priyazsh.me",
+    "GOOGLE_CLIENT_ID": ""
+  },
+  "observability": {
+    "enabled": true
+  }
+}

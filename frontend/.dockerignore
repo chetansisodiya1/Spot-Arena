@@ -1,0 +1,14 @@
+# Keep host builds, dependencies and secrets out of the image build context.
+**/node_modules
+**/dist
+**/.next
+**/.env
+**/.env.*
+!.env.example
+**/*.tsbuildinfo
+**/test-results
+**/playwright-report
+**/coverage
+.git
+.github
+docs
