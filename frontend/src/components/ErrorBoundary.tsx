@@ -14,7 +14,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('PaperMarket crashed', error, info.componentStack);
+    console.error('Spot Arena crashed', error, info.componentStack);
   }
 
   render(): ReactNode {
@@ -33,7 +33,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
             onClick={() => window.location.reload()}
             className="btn-brand mt-6 w-full py-3"
           >
-            Reload PaperMarket
+            Reload Spot Arena
           </button>
         </div>
       </main>

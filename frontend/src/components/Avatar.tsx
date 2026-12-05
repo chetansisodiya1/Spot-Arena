@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useState } from 'react';
-import { parseAvatar } from '@papermarket/shared';
+import { parseAvatar } from '@spotarena/shared';
 import PixelBuddy, { BUDDY_PALETTES } from './PixelBuddy';
 
 interface Props {

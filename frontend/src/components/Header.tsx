@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { FeedStatus, PortfolioView, ProfileView, StreakView } from '@papermarket/shared';
+import type { FeedStatus, PortfolioView, ProfileView, StreakView } from '@spotarena/shared';
 import { money } from '@/lib/format';
 import { timeAgo } from '@/lib/format';
 import { useTheme } from '@/lib/theme';
@@ -27,9 +27,9 @@ export default function Header({ status, section, portfolio, profile, streak, cl
     <header className="sticky top-0 z-30 -mx-4 mb-2 flex h-16 items-center justify-between gap-3 bg-surface/80 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
       <div className="flex min-w-0 items-center gap-3">
         {/* Below lg the bottom tab bar's More button opens the menu, so the logo takes this spot. */}
-        <Link prefetch={false} href="/trade" aria-label="PaperMarket home" className="lg:hidden"><LogoMark size={30} /></Link>
+        <Link prefetch={false} href="/trade" aria-label="Spot Arena home" className="lg:hidden"><LogoMark size={30} /></Link>
         <nav className="hidden items-center gap-2 text-[13.5px] sm:flex" aria-label="Breadcrumb">
-          <span className="text-muted">PaperMarket</span>
+          <span className="text-muted">Spot Arena</span>
           <span className="text-borderlight">/</span>
           <span className="font-medium text-ink">{section}</span>
         </nav>

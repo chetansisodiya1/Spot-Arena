@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { STARTING_CASH, parseAvatar, type ProfileView, type TraderProfileView } from '@papermarket/shared';
+import { STARTING_CASH, parseAvatar, type ProfileView, type TraderProfileView } from '@spotarena/shared';
 import { money } from '@/lib/format';
 import { applyTheme, toggleCompact, useTheme } from '@/lib/theme';
 import { useUsernameCheck } from '@/hooks/useUsernameCheck';
@@ -54,7 +54,7 @@ export default function ProfilePanel({ profile, updateProfile, notify, resetAcco
       .catch(() => undefined);
   }, [profile]);
   useEffect(() => {
-    try { setUnit(localStorage.getItem('pm-amount-unit') === 'coin' ? 'coin' : 'usd'); } catch { /* ignore */ }
+    try { setUnit(localStorage.getItem('sa-amount-unit') === 'coin' ? 'coin' : 'usd'); } catch { /* ignore */ }
   }, []);
 
   if (!profile) return <div className="panel h-64 animate-pulse" />;
@@ -85,7 +85,7 @@ export default function ProfilePanel({ profile, updateProfile, notify, resetAcco
 
   function setAmountUnit(next: 'usd' | 'coin'): void {
     setUnit(next);
-    try { localStorage.setItem('pm-amount-unit', next); } catch { /* ignore */ }
+    try { localStorage.setItem('sa-amount-unit', next); } catch { /* ignore */ }
   }
 
   const name = form.displayName || form.username;

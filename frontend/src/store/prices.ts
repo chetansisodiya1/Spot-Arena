@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
-import type { DepthView, FeedStatus, Ticker, TradeView } from '@papermarket/shared';
+import type { DepthView, FeedStatus, Ticker, TradeView } from '@spotarena/shared';
 
 /** Featured markets: the default ticker strip and always-live order books. Every other listed
  *  market comes from the API snapshot (~400 USDT pairs). */

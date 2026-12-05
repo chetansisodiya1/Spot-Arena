@@ -33,10 +33,10 @@ export default function LogoutCallback(): React.ReactElement {
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-up/10 text-up">
                 <CheckIcon />
               </span>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand)]">PaperMarket</p>
+              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand)]">Spot Arena</p>
               <h1 className="mt-2 text-xl font-display font-semibold leading-tight tracking-tight">Signed out</h1>
               <p className="mt-2 text-base text-[var(--muted)] leading-relaxed">
-                Your PaperMarket session has been cleared. Sign in again to keep trading.
+                Your Spot Arena session has been cleared. Sign in again to keep trading.
               </p>
             </div>
 

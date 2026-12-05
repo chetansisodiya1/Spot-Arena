@@ -1,4 +1,4 @@
-import type { OpenOrderView } from '@papermarket/shared';
+import type { OpenOrderView } from '@spotarena/shared';
 import { money, priceDigits, qty } from '@/lib/format';
 import CoinIcon from './CoinIcon';
 

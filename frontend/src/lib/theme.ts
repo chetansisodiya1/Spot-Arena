@@ -20,7 +20,7 @@ export function tokenColor(name: string, alpha = 1): string {
 export function applyTheme(next: Theme): void {
   document.documentElement.dataset.theme = next;
   try {
-    localStorage.setItem('pm-theme', next);
+    localStorage.setItem('sa-theme', next);
   } catch {
     /* storage unavailable: theme still applies for this session */
   }
@@ -43,7 +43,7 @@ export function useTheme(): [Theme, (theme: Theme) => void] {
 export function toggleCompact(): void {
   const on = document.documentElement.classList.toggle('compact');
   try {
-    localStorage.setItem('pm-compact', on ? '1' : '0');
+    localStorage.setItem('sa-compact', on ? '1' : '0');
   } catch {
     /* ignore */
   }

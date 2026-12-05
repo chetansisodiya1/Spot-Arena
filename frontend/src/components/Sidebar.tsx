@@ -3,7 +3,7 @@
 import type { ComponentType } from 'react';
 import Link from 'next/link';
 import { NAV_GROUPS, VIEW_LABEL, type View } from '@/lib/routes';
-import type { ProfileView } from '@papermarket/shared';
+import type { ProfileView } from '@spotarena/shared';
 import {
   BellIcon, ChartIcon, ClockIcon, CloseIcon, ConvertIcon, GlobeIcon, QuestIcon, LogoMark, PieIcon,
   SparkIcon, StarIcon, TrophyIcon, UsersIcon, WalletIcon,
@@ -44,7 +44,7 @@ function Rail({ view, onNavigate, badges, onClose, profile }: Props) {
         <div className="flex items-center gap-2.5">
           <LogoMark size={36} />
           <span className="font-display text-[19px] font-extrabold uppercase leading-none tracking-[-0.04em] text-white">
-            PaperMarket
+            Spot Arena
           </span>
         </div>
         {onClose && (

@@ -163,7 +163,7 @@ export default function LoginPage(): React.ReactElement {
           <div className="bg-white/80 backdrop-blur-xl border2 border-border/50 rounded-2xl p-6 sm:p-8 shadow-2xl overflow-hidden">
             {/* Brand header - centered */}
             <div className="text-center mb-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand)]">PaperMarket</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand)]">Spot Arena</p>
               <h1 className="mt-2 text-xl font-display font-semibold leading-tight tracking-tight">Sign in to trade</h1>
               <p className="mt-2 text-base text-[var(--muted)] leading-relaxed">
                 Use your Google account to open a paper trading portfolio.

@@ -269,7 +269,7 @@ export default function Dashboard({ children }: { children?: ReactNode }) {
             )}
 
             <footer className="flex flex-wrap justify-between gap-2 border-t border-border pt-6 text-[12.5px] text-faint">
-              <span>PaperMarket · simulated trading with paper money</span>
+              <span>Spot Arena · simulated trading with paper money</span>
               <span>Live market prices</span>
             </footer>
           </main>

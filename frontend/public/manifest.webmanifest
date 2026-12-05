@@ -1,11 +1,11 @@
 {
-  "name": "PaperMarket",
-  "short_name": "PaperMarket",
+  "name": "Spot Arena",
+  "short_name": "Spot Arena",
   "description": "Live crypto prices, fake money. Practice trading without risk.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080b11",
-  "theme_color": "#f5b840",
+  "background_color": "#0b0b0c",
+  "theme_color": "#e7051b",
   "icons": [
     {
       "src": "/icon.svg",

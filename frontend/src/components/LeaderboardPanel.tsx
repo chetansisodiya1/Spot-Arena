@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import type { LeaderboardSort, LiveLeaderboardEntry, LiveLeaderboardView, TraderProfileView } from '@papermarket/shared';
+import type { LeaderboardSort, LiveLeaderboardEntry, LiveLeaderboardView, TraderProfileView } from '@spotarena/shared';
 import { money, qty } from '@/lib/format';
 import { useMarketSymbols } from '@/store/prices';
 import type { DashboardView } from '@/hooks/useDashboard';

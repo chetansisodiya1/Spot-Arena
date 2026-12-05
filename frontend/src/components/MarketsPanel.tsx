@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Ticker } from '@papermarket/shared';
+import type { Ticker } from '@spotarena/shared';
 import { compact, money, priceDigits } from '@/lib/format';
 import { useMarketSymbols, usePriceStore } from '@/store/prices';
 import { useWatchlist } from '@/store/watchlist';

@@ -4,7 +4,7 @@
 #   docker compose -f docker-compose.prod.yml --env-file deploy/.env.production up -d --build
 # Add `--profile caddy` to run the bundled Caddy on 80/443. Skip it when the host already runs a
 # reverse proxy: point that at 127.0.0.1:${API_HOST_PORT} instead.
-name: papermarket-prod
+name: spotarena-prod
 
 services:
   mysql:
@@ -14,8 +14,8 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
     environment:
-      MYSQL_DATABASE: papermarket
-      MYSQL_USER: papermarket
+      MYSQL_DATABASE: spotarena
+      MYSQL_USER: spotarena
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
     volumes:
@@ -40,8 +40,8 @@ services:
       NODE_ENV: production
       API_PORT: "8080"
       JPA_DDL_AUTO: validate
-      DB_URL: jdbc:mysql://mysql:3306/papermarket?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8&useUnicode=true
-      DB_USERNAME: papermarket
+      DB_URL: jdbc:mysql://mysql:3306/spotarena?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8&useUnicode=true
+      DB_USERNAME: spotarena
       DB_PASSWORD: ${MYSQL_PASSWORD}
     ports:
       - "127.0.0.1:${API_HOST_PORT:-8080}:8080"

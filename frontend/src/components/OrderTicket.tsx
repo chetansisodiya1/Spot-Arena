@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useEffect, useMemo, useState } from 'react';
-import type { OrderType } from '@papermarket/shared';
+import type { OrderType } from '@spotarena/shared';
 import { money, priceDigits, qty } from '@/lib/format';
 import type { DashboardView } from '@/hooks/useDashboard';
 import { useTicker } from '@/store/prices';
@@ -15,7 +15,7 @@ const ORDER_TYPES: { value: OrderType; label: string; hint: string }[] = [
 ];
 
 type Unit = 'usd' | 'coin';
-const UNIT_KEY = 'pm-amount-unit';
+const UNIT_KEY = 'sa-amount-unit';
 
 type Props = Pick<DashboardView,
   'selected' | 'side' | 'setSide' | 'orderType' | 'setOrderType' |

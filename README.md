@@ -1,4 +1,4 @@
-# PaperMarket
+# Spot Arena
 
 A paper-trading crypto platform: live market prices, simulated money. Practice spot trading,
 watchlists, alerts, quests, streaks and social features without risking real funds.
@@ -35,7 +35,7 @@ startup. The API uses `ddl-auto=validate`, so migrations must match the entities
 ## Authentication
 
 In production, the browser gets a Google ID token through Google Identity Services. The API
-verifies it, provisions the user, and returns PaperMarket's own HS256 JWT. The web app keeps that
+verifies it, provisions the user, and returns Spot Arena's own HS256 JWT. The web app keeps that
 session in a sealed cookie.
 
 Set the same public client ID on both sides:

@@ -8,10 +8,10 @@ const sans = DM_Sans({ subsets: ['latin'], axes: ['opsz'], variable: '--font-san
 const mono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'PaperMarket — live crypto, fake money',
-  description: 'Practice crypto trading with live prices and fake money.',
+  title: 'Spot Arena — trade crypto like it’s real',
+  description: 'Trade crypto like it’s real. Risk nothing. Practice with live prices and a paper balance.',
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, title: 'PaperMarket', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'Spot Arena', statusBarStyle: 'black-translucent' },
 };
 
 export const viewport: Viewport = {
@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before paint so the stored (or system) theme is applied without a flash.
-const THEME_BOOT = `try{var t=localStorage.getItem('pm-theme');if(t!=='light'&&t!=='dark'){t='light'}document.documentElement.dataset.theme=t;if(localStorage.getItem('pm-compact')==='1')document.documentElement.classList.add('compact')}catch(e){document.documentElement.dataset.theme='light'}`;
+const THEME_BOOT = `try{var t=localStorage.getItem('sa-theme');if(t!=='light'&&t!=='dark'){t='light'}document.documentElement.dataset.theme=t;if(localStorage.getItem('sa-compact')==='1')document.documentElement.classList.add('compact')}catch(e){document.documentElement.dataset.theme='light'}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -4,7 +4,7 @@
 // build variable (or in the shell running `npm run cf:deploy`).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "papermarket-web",
+  "name": "spotarena-web",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -15,19 +15,15 @@
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "papermarket-web"
+      "service": "spotarena-web"
     }
   ],
   // Runtime settings (not secrets). Secrets: SESSION_ENCRYPTION_KEY via
   // `npx wrangler secret put <NAME>`.
-  // Custom domain (Cloudflare creates the DNS record and certificate). workers.dev is off so the app
-  // has one origin: the API's CORS list (WEB_ORIGIN) names it.
-  "workers_dev": false,
-  "routes": [
-    { "pattern": "gethigh.priyazsh.me", "custom_domain": true }
-  ],
+  // Set your own custom domain under "routes" when you deploy, then switch workers_dev off.
+  "workers_dev": true,
   "vars": {
-    "API_BASE_URL": "https://paperapi.priyazsh.me",
+    "API_BASE_URL": "https://api.example.com",
     "GOOGLE_CLIENT_ID": ""
   },
   "observability": {

@@ -1,6 +1,6 @@
 'use client';
 
-import { AVATAR_ACCESSORIES, AVATAR_COLORS, avatarToken, parseAvatar, type AvatarAccessory, type AvatarColor } from '@papermarket/shared';
+import { AVATAR_ACCESSORIES, AVATAR_COLORS, avatarToken, parseAvatar, type AvatarAccessory, type AvatarColor } from '@spotarena/shared';
 import Avatar from './Avatar';
 import { BUDDY_PALETTES } from './PixelBuddy';
 

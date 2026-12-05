@@ -1,12 +1,12 @@
 {
-  "name": "@papermarket/web",
+  "name": "@spotarena/web",
   "version": "0.1.0",
   "private": true,
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "build:shared": "npm run build -w @papermarket/shared",
+    "build:shared": "npm run build -w @spotarena/shared",
     "predev": "npm run build:shared",
     "dev": "next dev -p 3000",
     "prebuild": "npm run build:shared",
@@ -23,7 +23,7 @@
     "cf:check-env": "node -e \"const f=require('fs').readdirSync('.').filter(n=>/^\\\\.env(\\\\..+)?$/.test(n)&&!n.endsWith('.example'));if(f.length){console.error('Refusing to build for Cloudflare: OpenNext bundles '+f.join(', ')+' into the Worker. Build from a clean checkout.');process.exit(1)}\""
   },
   "dependencies": {
-    "@papermarket/shared": "0.1.0",
+    "@spotarena/shared": "0.1.0",
     "jose": "^5.9.6",
     "lightweight-charts": "^4.2.3",
     "next": "^15.1.6",

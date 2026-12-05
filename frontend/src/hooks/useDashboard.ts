@@ -28,11 +28,11 @@ import type {
   QuestBoardView,
   Ticker,
   TradeView,
-} from '@papermarket/shared';
+} from '@spotarena/shared';
 import { usePriceStore, type StreamBatch } from '@/store/prices';
 import type { ToastMessage } from '@/components/Toast';
 import { money, priceDigits, qty } from '@/lib/format';
-import { STARTING_CASH } from '@papermarket/shared';
+import { STARTING_CASH } from '@spotarena/shared';
 import { SOCIAL_ENABLED, marketStreamUrl } from '@/lib/features';
 
 /** Social endpoints 404 while the feature is off; skip the request and report "not ok". */
@@ -474,7 +474,7 @@ export function useDashboard() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `papermarket-${type}.csv`;
+    link.download = `spotarena-${type}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }

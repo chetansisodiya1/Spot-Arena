@@ -2,7 +2,7 @@ import { jwtDecrypt } from 'jose';
 
 /** Edge-safe session primitives (no Node `crypto`/`Buffer`), shared by middleware and server code. */
 
-export const SESSION_COOKIE = 'pm_session';
+export const SESSION_COOKIE = 'sa_session';
 
 export interface SessionPayload {
   userId: string;

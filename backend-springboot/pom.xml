@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.papermarket</groupId>
-    <artifactId>papermarket-api</artifactId>
+    <groupId>com.spotarena</groupId>
+    <artifactId>spotarena-api</artifactId>
     <version>0.1.0</version>
-    <name>papermarket-api</name>
-    <description>PaperMarket API (Spring Boot)</description>
+    <name>spotarena-api</name>
+    <description>Spot Arena API (Spring Boot)</description>
 
     <properties>
         <java.version>21</java.version>

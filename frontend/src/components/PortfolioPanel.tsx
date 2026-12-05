@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { STARTING_CASH, type PortfolioView, type PositionView } from '@papermarket/shared';
+import { STARTING_CASH, type PortfolioView, type PositionView } from '@spotarena/shared';
 import { money, priceDigits, qty, signed } from '@/lib/format';
 import CoinIcon from './CoinIcon';
 

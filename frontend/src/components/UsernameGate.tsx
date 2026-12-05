@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { parseAvatar, type ProfileView } from '@papermarket/shared';
+import { parseAvatar, type ProfileView } from '@spotarena/shared';
 import { suggestUsername, useUsernameCheck } from '@/hooks/useUsernameCheck';
 import type { DashboardView } from '@/hooks/useDashboard';
 import AvatarPicker from './AvatarPicker';

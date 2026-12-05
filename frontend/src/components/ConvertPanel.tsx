@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CONVERT_FEE_CAP_USD, CONVERT_FEE_RATE, convertFeeUsd, type ConvertReceipt, type PortfolioView } from '@papermarket/shared';
+import { CONVERT_FEE_CAP_USD, CONVERT_FEE_RATE, convertFeeUsd, type ConvertReceipt, type PortfolioView } from '@spotarena/shared';
 import { money, priceDigits, qty } from '@/lib/format';
 import { useMarketSymbols, usePriceStore } from '@/store/prices';
 import CoinIcon from './CoinIcon';

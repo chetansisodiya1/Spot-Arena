@@ -1,4 +1,4 @@
-const CACHE = 'papermarket-v2';
+const CACHE = 'spotarena-v1';
 const SHELL = ['/', '/login', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

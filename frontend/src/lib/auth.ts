@@ -48,7 +48,7 @@ export async function unseal<T>(token: string | undefined): Promise<T | null> {
   }
 }
 
-export const COOKIE_SESSION = 'pm_session';
+export const COOKIE_SESSION = 'sa_session';
 
 export function cookieOptionsFor(request?: NextRequest) {
   const isHttps = request

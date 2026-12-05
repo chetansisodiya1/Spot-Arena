@@ -1,4 +1,4 @@
-import type { FillView } from '@papermarket/shared';
+import type { FillView } from '@spotarena/shared';
 import { money, priceDigits, qty, signed } from '@/lib/format';
 import CoinIcon from './CoinIcon';
 

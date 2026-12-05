@@ -196,9 +196,9 @@ export interface UserView {
 
 /** Usernames: 3–20 chars, lowercase letters, digits and underscores. */
 export const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/;
-export const RESERVED_USERNAMES = ['admin', 'administrator', 'papermarket', 'support', 'help', 'root', 'system', 'me', 'profile', 'settings', 'api', 'null', 'undefined'];
+export const RESERVED_USERNAMES = ['admin', 'administrator', 'spotarena', 'support', 'help', 'root', 'system', 'me', 'profile', 'settings', 'api', 'null', 'undefined'];
 
-/** Built-in avatars: the PaperMarket pixel buddy, `buddy:<colour>` or `buddy:<colour>:<accessory>`. */
+/** Built-in avatars: the Spot Arena pixel buddy, `buddy:<colour>` or `buddy:<colour>:<accessory>`. */
 export const AVATAR_COLORS = ['sky', 'grape', 'lime', 'sunset', 'rose', 'mint', 'gold', 'ink', 'ocean', 'berry', 'forest', 'sand'] as const;
 export const AVATAR_ACCESSORIES = ['none', 'cap', 'glasses', 'crown', 'headphones', 'party', 'beanie', 'bow'] as const;
 export type AvatarColor = (typeof AVATAR_COLORS)[number];
@@ -309,7 +309,7 @@ export interface QuestDefinition {
 
 /** Resets every day at 00:00 UTC. Each reward is a random popular coin worth `reward` paper USD. */
 export const DAILY_QUESTS: QuestDefinition[] = [
-  { id: 'checkin', title: 'Daily check-in', description: 'Open PaperMarket today', metric: 'login', target: 1, reward: 0.5 },
+  { id: 'checkin', title: 'Daily check-in', description: 'Open Spot Arena today', metric: 'login', target: 1, reward: 0.5 },
   { id: 'first_trade', title: 'First trade', description: 'Buy or sell any coin', metric: 'trades', target: 1, reward: 0.5 },
   { id: 'five_trades', title: 'Active trader', description: 'Make 5 trades today', metric: 'trades', target: 5, reward: 1 },
   { id: 'explorer', title: 'Explorer', description: 'Trade 3 different coins', metric: 'coins', target: 3, reward: 0.75 },

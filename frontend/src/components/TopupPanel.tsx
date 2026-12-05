@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { paperCashFor, type CheckoutView, type PaymentConfigView, type PaymentOrderView } from '@papermarket/shared';
+import { paperCashFor, type CheckoutView, type PaymentConfigView, type PaymentOrderView } from '@spotarena/shared';
 import { money } from '@/lib/format';
 import { apiFetch, type DashboardView } from '@/hooks/useDashboard';
 import { ArrowRight } from './Icons';

@@ -4,7 +4,7 @@ export interface BuddyPalette {
   light: string;
 }
 
-/** Avatar colourways (`buddy:<id>`); `sky` is the PaperMarket brand buddy. */
+/** Avatar colourways (`buddy:<id>`); `sky` is the Spot Arena brand buddy. */
 export const BUDDY_PALETTES: Record<string, BuddyPalette> = {
   sky: { main: '#2b8fe8', dark: '#1b6fd6', light: '#7fd0ff' },
   grape: { main: '#8b5cf6', dark: '#6d28d9', light: '#c4b5fd' },

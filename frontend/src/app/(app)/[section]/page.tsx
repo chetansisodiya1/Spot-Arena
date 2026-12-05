@@ -10,7 +10,7 @@ export function generateStaticParams(): { section: string }[] {
 
 export async function generateMetadata({ params }: { params: Promise<{ section: string }> }): Promise<Metadata> {
   const { section } = await params;
-  return { title: isEnabledView(section) ? `${VIEW_LABEL[section]} · PaperMarket` : 'PaperMarket' };
+  return { title: isEnabledView(section) ? `${VIEW_LABEL[section]} · Spot Arena` : 'Spot Arena' };
 }
 
 /** The shell (app layout) renders the section from the URL; this page only validates the route. */

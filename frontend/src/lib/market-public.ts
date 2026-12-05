@@ -1,4 +1,4 @@
-import type { Ticker } from '@papermarket/shared';
+import type { Ticker } from '@spotarena/shared';
 
 const API_BASE = process.env.API_BASE_URL ?? 'http://localhost:8080';
 

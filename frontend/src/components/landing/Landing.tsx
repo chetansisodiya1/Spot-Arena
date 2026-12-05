@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Ticker } from '@papermarket/shared';
-import { STARTING_CASH } from '@papermarket/shared';
+import type { Ticker } from '@spotarena/shared';
+import { STARTING_CASH } from '@spotarena/shared';
 import { money, priceDigits } from '@/lib/format';
 
 const START = money(STARTING_CASH, 0);
@@ -11,7 +11,7 @@ import { usePriceStore } from '@/store/prices';
 import CoinIcon from '../CoinIcon';
 import Sparkline from '../Sparkline';
 import {
-  ArrowRight, BotIcon, ChartIcon, CloseIcon, ConvertIcon, LayersIcon, LogoMark, MenuIcon, MoonIcon,
+  ArrowRight, BotIcon, BrandLockup, ChartIcon, CloseIcon, ConvertIcon, LayersIcon, LogoMark, MenuIcon, MoonIcon,
   BellIcon, QuestIcon, SparkIcon, StarIcon, SunIcon, TrophyIcon, UsersIcon,
 } from '../Icons';
 import { SOCIAL_ENABLED, publicStreamUrl } from '@/lib/features';
@@ -20,7 +20,7 @@ const SIGN_IN = '/api/auth/login';
 
 const AUTH_ERRORS: Record<string, string> = {
   not_configured: 'Google sign-in is not configured for this deployment.',
-  api_unavailable: 'The PaperMarket API is not reachable right now. Please try again in a moment.',
+  api_unavailable: 'The Spot Arena API is not reachable right now. Please try again in a moment.',
 };
 
 const NAV_LINKS = [
@@ -201,7 +201,7 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
           >
             <a href="#top" className="flex items-center gap-2.5">
               <LogoMark size={32} />
-              <span className="font-display text-[17px] font-extrabold uppercase tracking-[-0.04em] text-ink">PaperMarket</span>
+              <span className="font-display text-[17px] font-extrabold uppercase tracking-[-0.04em] text-ink">Spot Arena</span>
             </a>
             <div className="hidden items-center gap-1 md:flex">
               {NAV_LINKS.map((link) => (
@@ -238,7 +238,7 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <LogoMark size={32} />
-                  <span className="font-display text-[17px] font-extrabold uppercase tracking-[-0.04em]">PaperMarket</span>
+                  <span className="font-display text-[17px] font-extrabold uppercase tracking-[-0.04em]">Spot Arena</span>
                 </div>
                 <button onClick={() => setMenuOpen(false)} className="rounded-lg p-2 text-white/60 hover:bg-white/10" aria-label="Close menu">
                   <CloseIcon />
@@ -270,6 +270,10 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
             <div className="pointer-events-none absolute right-0 top-0 h-[460px] w-[70%] halftone" aria-hidden />
 
             <div className="relative mx-auto max-w-[1180px] text-center">
+              <div className="mb-8 flex animate-fade-in justify-center">
+                <BrandLockup size={56} />
+              </div>
+
               <div className="flex animate-fade-in justify-center">
                 <span className="inline-flex items-center gap-2 rounded-full border border-border bg-panel py-1 pl-1 pr-1 text-[13px] font-medium text-inksoft shadow-pill">
                   <span className="flex items-center gap-1.5 rounded-full bg-panel2 px-2.5 py-1">
@@ -290,7 +294,7 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
               </h1>
 
               <p className="mx-auto mt-7 max-w-[620px] animate-fade-in text-[17px] leading-relaxed text-inksoft [animation-delay:160ms] sm:text-[19px]">
-                PaperMarket streams live crypto prices into a simple, fast trading app: buy and sell hundreds of coins,
+                Spot Arena streams live crypto prices into a simple, fast trading app: buy and sell hundreds of coins,
                 watch the ones you like and convert in one tap, all with paper money. Learn before it costs you.
               </p>
 
@@ -509,7 +513,7 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
                 <div className="pointer-events-none absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-brand/30 blur-3xl" />
                 <div className="relative flex flex-1 flex-col justify-between p-7 sm:p-10">
                   <div>
-                    <div className="eyebrow text-white/50">PaperMarket presents</div>
+                    <div className="eyebrow text-white/50">Spot Arena presents</div>
                     <h2 className="mt-4 font-display text-[40px] font-extrabold uppercase leading-[0.92] tracking-[-0.04em] sm:text-[64px]">
                       Your {START}<br />paper account
                     </h2>
@@ -562,7 +566,7 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
             <div>
               <div className="flex items-center gap-2.5">
                 <LogoMark size={36} mood="excited" />
-                <span className="font-display text-[20px] font-extrabold uppercase tracking-[-0.04em] text-white">PaperMarket</span>
+                <span className="font-display text-[20px] font-extrabold uppercase tracking-[-0.04em] text-white">Spot Arena</span>
               </div>
               <p className="mt-4 max-w-sm text-sm">Live crypto prices. Paper money. Real practice. Simulated trading only: no real funds are ever involved.</p>
             </div>
@@ -572,7 +576,7 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
             </div>
           </div>
           <div className="mx-auto mt-10 flex max-w-[1180px] flex-wrap justify-between gap-2 border-t border-white/10 pt-6 text-xs text-[#5e5e64]">
-            <span>© {new Date().getFullYear()} PaperMarket</span>
+            <span>© {new Date().getFullYear()} Spot Arena</span>
             <span>Not investment advice. Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">TradingView Lightweight Charts™</a>.</span>
           </div>
         </footer>
@@ -582,11 +586,11 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
 }
 
 const FAQ = [
-  { q: 'Is any real money involved?', a: 'No. Every balance, trade and payout on PaperMarket is simulated. You cannot deposit or withdraw real funds.' },
+  { q: 'Is any real money involved?', a: 'No. Every balance, trade and payout on Spot Arena is simulated. You cannot deposit or withdraw real funds.' },
   { q: 'Where do the prices come from?', a: 'Prices stream live from major crypto exchanges, so your trades fill at real market prices.' },
   { q: 'Are there any fees?', a: 'Buying and selling is free. Converting one coin to another costs 0.5% of the amount, and never more than $3.' },
   { q: 'What happens if I blow up my account?', a: `Reset it. One click puts you back at a fresh ${START} so you can try a new approach.` },
-  { q: 'Do I need to install anything?', a: 'No. PaperMarket runs in the browser and can be installed as an app on your phone or desktop if you like.' },
+  { q: 'Do I need to install anything?', a: 'No. Spot Arena runs in the browser and can be installed as an app on your phone or desktop if you like.' },
 ];
 
 function FeatureCard({ icon, title, body, className = '', delay = 0 }: {

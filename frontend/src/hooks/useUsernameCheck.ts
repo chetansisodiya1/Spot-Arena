@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { RESERVED_USERNAMES, USERNAME_PATTERN } from '@papermarket/shared';
+import { RESERVED_USERNAMES, USERNAME_PATTERN } from '@spotarena/shared';
 
 export type UsernameStatus =
   | { state: 'idle' }

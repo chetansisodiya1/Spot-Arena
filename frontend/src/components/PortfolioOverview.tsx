@@ -1,6 +1,6 @@
 'use client';
 
-import type { PortfolioView, PositionView } from '@papermarket/shared';
+import type { PortfolioView, PositionView } from '@spotarena/shared';
 import { money, signed } from '@/lib/format';
 import { StatTile } from './PageHeading';
 import CoinIcon from './CoinIcon';

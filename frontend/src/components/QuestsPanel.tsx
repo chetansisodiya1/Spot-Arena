@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { DAILY_QUESTS, QUEST_REWARD_COINS, type QuestView, type StreakView } from '@papermarket/shared';
+import { DAILY_QUESTS, QUEST_REWARD_COINS, type QuestView, type StreakView } from '@spotarena/shared';
 import { money, qty } from '@/lib/format';
 import type { DashboardView } from '@/hooks/useDashboard';
 import { CheckIcon } from './Icons';

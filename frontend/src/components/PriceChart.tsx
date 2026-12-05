@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from 'react';
 import type { DeepPartial, IChartApi, ISeriesApi, ChartOptions, CandlestickSeriesPartialOptions, UTCTimestamp } from 'lightweight-charts';
-import type { Candle } from '@papermarket/shared';
+import type { Candle } from '@spotarena/shared';
 import { usePriceStore } from '@/store/prices';
 import { compact, money, priceDigits } from '@/lib/format';
 import { bollinger, movingAverage } from '@/lib/indicators';
