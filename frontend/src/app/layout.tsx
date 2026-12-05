@@ -8,8 +8,8 @@ const sans = DM_Sans({ subsets: ['latin'], axes: ['opsz'], variable: '--font-san
 const mono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Spot Arena — trade crypto like it’s real',
-  description: 'Trade crypto like it’s real. Risk nothing. Practice with live prices and a paper balance.',
+  title: 'Spot Arena — live crypto, fake money',
+  description: 'Practice crypto trading with live prices and fake money.',
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'Spot Arena', statusBarStyle: 'black-translucent' },
 };

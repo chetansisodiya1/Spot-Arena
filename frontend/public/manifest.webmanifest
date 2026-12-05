@@ -4,8 +4,8 @@
   "description": "Live crypto prices, fake money. Practice trading without risk.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0b0c",
-  "theme_color": "#e7051b",
+  "background_color": "#080b11",
+  "theme_color": "#f5b840",
   "icons": [
     {
       "src": "/icon.svg",

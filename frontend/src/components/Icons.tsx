@@ -1,4 +1,7 @@
-/** Minimal 1.5px-stroke icon set (24px grid) used across the shell. */type IconProps = { size?: number; className?: string };
+import PixelBuddy from './PixelBuddy';
+
+/** Minimal 1.5px-stroke icon set (24px grid) used across the shell. */
+type IconProps = { size?: number; className?: string };
 
 function Svg({ size = 18, className = '', children }: IconProps & { children: React.ReactNode }) {
   return (
@@ -116,57 +119,14 @@ export const PlusIcon = (p: IconProps) => (
   <Svg {...p}><path d="M12 5v14M5 12h14" /></Svg>
 );
 
-/** Spot Arena brand glyph: a capsule outline with a rising market line. */
-export function LogoGlyph({ size = 32, className = '', color = 'currentColor' }: { size?: number; className?: string; color?: string }) {
-  return (
-    <svg
-      width={size}
-      height={Math.round(size * 0.66)}
-      viewBox="0 0 48 32"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect x="2" y="2" width="44" height="28" rx="14" stroke={color} strokeWidth="3" />
-      <path d="M11 21l7-6 6 3 9-9" stroke="#e7051b" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="35" cy="8.5" r="3.6" fill="#e7051b" />
-    </svg>
-  );
-}
-
-/** Brand mark tile used across the navigation and app chrome. */
-export function LogoMark({ size = 32, tone = 'tile', className = '' }: {
-  size?: number;
-  mood?: 'happy' | 'excited';
-  tone?: 'tile' | 'plain';
-  className?: string;
-}) {
-  if (tone === 'plain') return <LogoGlyph size={size} className={className} />;
+/** Brand mark: the Spot Arena pixel buddy on a soft tile. */
+export function LogoMark({ size = 32, mood = 'happy' }: { size?: number; mood?: 'happy' | 'excited' }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-[10px] bg-white text-[#0b0b0c] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] ${className}`}
+      className="flex shrink-0 items-center justify-center rounded-[10px] bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]"
       style={{ width: size, height: size }}
     >
-      <LogoGlyph size={Math.round(size * 0.66)} />
-    </span>
-  );
-}
-
-/** Horizontal brand lockup: glyph + SPOT / ARENA wordmark. */
-export function BrandLockup({ size = 46, wordmark = true, className = '' }: {
-  size?: number;
-  wordmark?: boolean;
-  className?: string;
-}) {
-  return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
-      <LogoGlyph size={size} />
-      {wordmark && (
-        <span className="flex flex-col items-start leading-none">
-          <span className="font-display text-[26px] font-extrabold uppercase tracking-[-0.04em]">SPOT</span>
-          <span className="mt-0.5 text-[11px] font-bold uppercase tracking-[0.42em] text-muted">ARENA</span>
-        </span>
-      )}
+      <PixelBuddy size={Math.round(size * 0.78)} mood={mood} />
     </span>
   );
 }

@@ -11,7 +11,7 @@ import { usePriceStore } from '@/store/prices';
 import CoinIcon from '../CoinIcon';
 import Sparkline from '../Sparkline';
 import {
-  ArrowRight, BotIcon, BrandLockup, ChartIcon, CloseIcon, ConvertIcon, LayersIcon, LogoMark, MenuIcon, MoonIcon,
+  ArrowRight, BotIcon, ChartIcon, CloseIcon, ConvertIcon, LayersIcon, LogoMark, MenuIcon, MoonIcon,
   BellIcon, QuestIcon, SparkIcon, StarIcon, SunIcon, TrophyIcon, UsersIcon,
 } from '../Icons';
 import { SOCIAL_ENABLED, publicStreamUrl } from '@/lib/features';
@@ -270,10 +270,6 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
             <div className="pointer-events-none absolute right-0 top-0 h-[460px] w-[70%] halftone" aria-hidden />
 
             <div className="relative mx-auto max-w-[1180px] text-center">
-              <div className="mb-8 flex animate-fade-in justify-center">
-                <BrandLockup size={56} />
-              </div>
-
               <div className="flex animate-fade-in justify-center">
                 <span className="inline-flex items-center gap-2 rounded-full border border-border bg-panel py-1 pl-1 pr-1 text-[13px] font-medium text-inksoft shadow-pill">
                   <span className="flex items-center gap-1.5 rounded-full bg-panel2 px-2.5 py-1">
