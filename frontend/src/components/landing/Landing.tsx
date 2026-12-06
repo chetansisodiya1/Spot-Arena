@@ -201,7 +201,7 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
           >
             <a href="#top" className="flex items-center gap-2.5">
               <LogoMark size={32} />
-              <span className="font-display text-[17px] font-extrabold uppercase tracking-[-0.04em] text-ink">Spot Arena</span>
+              <span className="font-brand text-[17px] font-bold uppercase tracking-[-0.04em] text-ink">Spot Arena</span>
             </a>
             <div className="hidden items-center gap-1 md:flex">
               {NAV_LINKS.map((link) => (
@@ -238,7 +238,7 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <LogoMark size={32} />
-                  <span className="font-display text-[17px] font-extrabold uppercase tracking-[-0.04em]">Spot Arena</span>
+                  <span className="font-brand text-[17px] font-bold uppercase tracking-[-0.04em]">Spot Arena</span>
                 </div>
                 <button onClick={() => setMenuOpen(false)} className="rounded-lg p-2 text-white/60 hover:bg-white/10" aria-label="Close menu">
                   <CloseIcon />
@@ -562,7 +562,7 @@ export default function Landing({ initialTickers, marketCount, authError }: { in
             <div>
               <div className="flex items-center gap-2.5">
                 <LogoMark size={36} mood="excited" />
-                <span className="font-display text-[20px] font-extrabold uppercase tracking-[-0.04em] text-white">Spot Arena</span>
+                <span className="font-brand text-[20px] font-bold uppercase tracking-[-0.04em] text-white">Spot Arena</span>
               </div>
               <p className="mt-4 max-w-sm text-sm">Live crypto prices. Paper money. Real practice. Simulated trading only: no real funds are ever involved.</p>
             </div>

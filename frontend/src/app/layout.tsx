@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { DM_Mono, DM_Sans } from 'next/font/google';
+import { DM_Mono, DM_Sans, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 
 // Self-hosted at build time: no render-blocking request to Google Fonts on page load.
 const sans = DM_Sans({ subsets: ['latin'], axes: ['opsz'], variable: '--font-sans', display: 'swap' });
 const mono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
+const brand = Space_Grotesk({ subsets: ['latin'], weight: ['700'], variable: '--font-brand', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Spot Arena — live crypto, fake money',
@@ -25,7 +26,7 @@ const THEME_BOOT = `try{var t=localStorage.getItem('sa-theme');if(t!=='light'&&t
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${brand.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
