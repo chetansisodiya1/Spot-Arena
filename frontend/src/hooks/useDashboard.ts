@@ -323,8 +323,13 @@ export function useDashboard() {
           idempotencyKey: crypto.randomUUID(),
         }),
       });
-      const receipt = (await response.json()) as FillReceipt & { message?: string };
-      if (!response.ok) throw new Error(receipt.message ?? 'Order failed');
+      const text = await response.text();
+      let receipt: (FillReceipt & { message?: string | string[] }) | null = null;
+      try { receipt = JSON.parse(text) as FillReceipt & { message?: string | string[] }; } catch { /* handled below */ }
+      if (!response.ok || !receipt) {
+        const message = Array.isArray(receipt?.message) ? receipt.message[0] : receipt?.message;
+        throw new Error(message ?? 'Order failed');
+      }
       await Promise.all([
         refresh(),
         loadQuests(),
@@ -383,22 +388,40 @@ export function useDashboard() {
   }
 
   async function sellHolding(holding: PositionView): Promise<void> {
-    await placeOrder({ symbol: holding.symbol, side: 'sell', quantity: holding.quantity, position: holding });
+    const side = holding.direction === 'SHORT' ? 'buy' : 'sell';
+    await placeOrder({ symbol: holding.symbol, side, quantity: holding.quantity, position: holding });
   }
 
   async function cancelOrder(id: string): Promise<void> {
-    await apiFetch(`/api/proxy/api/v1/orders/${id}`, { method: 'DELETE' });
+    const response = await apiFetch(`/api/proxy/api/v1/orders/${id}`, { method: 'DELETE' });
+    if (!response.ok) {
+      const body = (await response.json().catch(() => ({}))) as { message?: string };
+      notify('error', 'Could not cancel order', body.message ?? 'Please try again.');
+      await refresh();
+      return;
+    }
     await refresh();
     notify('info', 'Order cancelled', 'Funds are available again.');
   }
 
   async function resetAccount(): Promise<void> {
     setBusy(true);
-    await apiFetch('/api/proxy/api/v1/reset', { method: 'POST' });
-    await refresh();
-    setConfirmReset(false);
-    setBusy(false);
-    notify('info', 'Account reset', `Balance restored to ${money(STARTING_CASH, 0)}.`);
+    try {
+      const response = await apiFetch('/api/proxy/api/v1/reset', { method: 'POST' });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { message?: string | string[] };
+        const message = Array.isArray(body.message) ? body.message[0] : body.message;
+        notify('error', 'Could not reset account', message ?? 'Please try again.');
+        return;
+      }
+      await refresh();
+      setConfirmReset(false);
+      notify('info', 'Account reset', `Balance restored to ${money(STARTING_CASH, 0)}.`);
+    } catch (failure) {
+      notify('error', 'Could not reset account', failure instanceof Error ? failure.message : 'Please try again.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function updateProfile(patch: Partial<Pick<ProfileView, 'username' | 'displayName' | 'bio' | 'avatarUrl' | 'country' | 'profileVisibility'>>): Promise<{ ok: boolean; message?: string }> {

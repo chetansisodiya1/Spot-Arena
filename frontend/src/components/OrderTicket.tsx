@@ -1,8 +1,22 @@
 'use client';
 
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { OrderType } from '@spotarena/shared';
 import { money, priceDigits, qty } from '@/lib/format';
+import {
+  MAX_BUY_RESERVE_RATE,
+  MIN_ORDER_QUANTITY,
+  basePrice,
+  fillPriceFor,
+  floorQuantity,
+  floorUsd,
+  formatQuantity,
+  formatUsdInput,
+  quantityForBuyBudget,
+  quantityForSellProceeds,
+  totalFor,
+  type OrderPriceInput,
+} from '@/lib/order';
 import type { DashboardView } from '@/hooks/useDashboard';
 import { useTicker } from '@/store/prices';
 import CoinIcon from './CoinIcon';
@@ -21,12 +35,16 @@ type Props = Pick<DashboardView,
   'selected' | 'side' | 'setSide' | 'orderType' | 'setOrderType' |
   'limitPrice' | 'setLimitPrice' | 'stopPrice' | 'setStopPrice' |
   'amount' | 'setAmount' | 'error' | 'setError' | 'busy' | 'holding' | 'portfolio' | 'submitOrder'
->  & {
+> & {
   /** Called after an order goes through (the phone layout closes its sheet). */
   onPlaced?: () => void;
 };
 
-const trimNumber = (value: number, digits: number) => value.toFixed(digits).replace(/0+$/, '').replace(/\.$/, '');
+function quantityForUsd(usd: number, input: OrderPriceInput): number {
+  return input.side === 'buy'
+    ? quantityForBuyBudget(usd, input)
+    : quantityForSellProceeds(usd, input);
+}
 
 /** Spot order form: Buy or Sell, amount in dollars (default) or coins, validated as you type. */
 function OrderTicket(vm: Props) {
@@ -35,68 +53,110 @@ function OrderTicket(vm: Props) {
   const buying = vm.side === 'buy';
   const [unit, setUnit] = useState<Unit>('usd');
   const [usdText, setUsdText] = useState('');
+  /** In USD mode: whether the typed dollars or the resulting coin quantity is the source of truth. */
+  const inputSource = useRef<'usd' | 'coin'>('usd');
+  const symbolRef = useRef(vm.selected);
 
   useEffect(() => {
     try { if (localStorage.getItem(UNIT_KEY) === 'coin') setUnit('coin'); } catch { /* ignore */ }
   }, []);
 
-  const executionPrice = useMemo(() => {
-    if (vm.orderType === 'LIMIT' && Number(vm.limitPrice) > 0) return Number(vm.limitPrice);
-    if (vm.orderType === 'STOP' && Number(vm.stopPrice) > 0) return Number(vm.stopPrice);
-    return livePrice;
-  }, [vm.orderType, vm.limitPrice, vm.stopPrice, livePrice]);
-
-  // In dollar mode the dollar figure is the source of truth; the coin quantity follows the price.
-  useEffect(() => {
-    if (unit !== 'usd') return;
-    const usd = Number(usdText);
-    vm.setAmount(usd > 0 && executionPrice > 0 ? trimNumber(usd / executionPrice, 8) : '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usdText, executionPrice, unit]);
-
-  // Reset the form when switching coins.
-  useEffect(() => { setUsdText(''); vm.setAmount(''); vm.setError(null); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [vm.selected]);
+  const priceInput = useMemo<OrderPriceInput>(() => ({
+    type: vm.orderType,
+    side: vm.side,
+    mark: livePrice,
+    limitPrice: Number(vm.limitPrice),
+    stopPrice: Number(vm.stopPrice),
+  }), [vm.orderType, vm.side, livePrice, vm.limitPrice, vm.stopPrice]);
 
   const quantity = Number(vm.amount) || 0;
-  const total = quantity * executionPrice;
+  const base = basePrice(priceInput);
+  const fillPrice = fillPriceFor(priceInput, quantity);
+  const total = totalFor(priceInput, quantity);
   const cash = vm.portfolio?.cash ?? 0;
   const held = vm.holding?.quantity ?? 0;
+
+  // Reset on coin switch; otherwise keep USD input, quantity or its USD preview in sync with price changes.
+  useEffect(() => {
+    if (symbolRef.current !== vm.selected) {
+      symbolRef.current = vm.selected;
+      inputSource.current = unit === 'usd' ? 'usd' : 'coin';
+      setUsdText('');
+      vm.setAmount('');
+      vm.setError(null);
+      return;
+    }
+    if (unit !== 'usd') return;
+    if (inputSource.current === 'usd') {
+      const usd = Number(usdText);
+      vm.setAmount(usd > 0 ? formatQuantity(quantityForUsd(usd, priceInput)) : '');
+    } else {
+      const current = Number(vm.amount) || 0;
+      setUsdText(current > 0 ? formatUsdInput(totalFor(priceInput, current)) : '');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vm.selected, priceInput, unit]);
 
   const problem = (() => {
     if (!ticker) return 'Waiting for price…';
     if (vm.orderType === 'LIMIT' && !(Number(vm.limitPrice) > 0)) return 'Enter a limit price';
     if (vm.orderType === 'STOP' && !(Number(vm.stopPrice) > 0)) return 'Enter a trigger price';
     if (quantity <= 0) return 'Enter an amount';
+    if (!Number.isFinite(quantity) || quantity < MIN_ORDER_QUANTITY) return 'Amount is too small';
+    if (!(fillPrice > 0)) return 'Enter an amount';
     if (buying && total > cash + 1e-9) return `Not enough cash · you have ${money(cash)}`;
     if (!buying && quantity > held + 1e-12) return held > 0 ? `You only have ${qty(held)} ${vm.selected}` : `You don't own any ${vm.selected}`;
     return null;
   })();
 
   function switchUnit(next: Unit): void {
+    if (next === unit) return;
+    vm.setError(null);
     setUnit(next);
     try { localStorage.setItem(UNIT_KEY, next); } catch { /* ignore */ }
-    if (next === 'usd') setUsdText(total > 0 ? trimNumber(total, 2) : '');
+    if (next === 'usd') {
+      // Preserve the exact coin quantity; the dollar figure follows the live price.
+      inputSource.current = 'coin';
+      setUsdText(quantity > 0 ? formatUsdInput(total) : '');
+    } else {
+      inputSource.current = 'coin';
+    }
   }
 
   function applyFraction(fraction: number): void {
     vm.setError(null);
-    if (!executionPrice) return;
+    if (!(base > 0)) return;
     if (buying) {
-      const usd = Math.floor(cash * fraction * 100) / 100;
-      if (unit === 'usd') setUsdText(usd > 0 ? String(usd) : '');
-      else vm.setAmount(usd > 0 ? trimNumber(usd / executionPrice, 8) : '');
+      const reserve = 1 - MAX_BUY_RESERVE_RATE;
+      const budget = floorUsd(cash * fraction * reserve);
+      const amount = quantityForBuyBudget(budget, priceInput);
+      if (unit === 'usd') {
+        inputSource.current = 'usd';
+        setUsdText(formatQuantity(budget));
+        vm.setAmount(amount > 0 ? formatQuantity(amount) : '');
+      } else {
+        inputSource.current = 'coin';
+        vm.setAmount(amount > 0 ? formatQuantity(amount) : '');
+      }
     } else {
-      const coins = held * fraction;
-      if (unit === 'usd') setUsdText(coins > 0 ? trimNumber(coins * executionPrice, 2) : '');
-      vm.setAmount(coins > 0 ? trimNumber(coins, 8) : '');
+      if (!(held > 0)) return;
+      const coins = fraction === 1 ? held : floorQuantity(held * fraction);
+      if (!(coins > 0)) return;
+      const proceeds = totalFor(priceInput, coins);
+      inputSource.current = 'coin';
+      vm.setAmount(formatQuantity(coins));
+      if (unit === 'usd') setUsdText(formatUsdInput(proceeds));
     }
   }
 
   async function submit(): Promise<void> {
     if (problem) return;
     const ok = await vm.submitOrder();
-    setUsdText('');
-    if (ok) vm.onPlaced?.();
+    if (ok) {
+      setUsdText('');
+      inputSource.current = unit === 'usd' ? 'usd' : 'coin';
+      vm.onPlaced?.();
+    }
   }
 
   const sideButton = (value: 'buy' | 'sell', label: string, tone: string) => (
@@ -164,7 +224,15 @@ function OrderTicket(vm: Props) {
               onChange={(e) => {
                 const value = e.target.value.replace(/[^0-9.]/g, '');
                 vm.setError(null);
-                if (unit === 'usd') setUsdText(value); else vm.setAmount(value);
+                if (unit === 'usd') {
+                  inputSource.current = 'usd';
+                  setUsdText(value);
+                  const usd = Number(value);
+                  vm.setAmount(usd > 0 ? formatQuantity(quantityForUsd(usd, priceInput)) : '');
+                } else {
+                  inputSource.current = 'coin';
+                  vm.setAmount(value);
+                }
               }}
               placeholder="0.00"
               inputMode="decimal"
@@ -180,7 +248,7 @@ function OrderTicket(vm: Props) {
             </button>
           </div>
           <p className="num mt-1.5 h-4 text-xs text-faint">
-            {quantity > 0 && executionPrice > 0
+            {quantity > 0 && base > 0
               ? unit === 'usd' ? `≈ ${qty(quantity)} ${vm.selected}` : `≈ ${money(total)}`
               : ''}
           </p>
@@ -195,7 +263,10 @@ function OrderTicket(vm: Props) {
         </div>
 
         <dl className="space-y-2.5 rounded-2xl bg-panel2 p-4 text-[13.5px]">
-          <Row label={vm.orderType === 'MARKET' ? 'Price' : vm.orderType === 'LIMIT' ? 'Your limit' : 'Trigger'} value={executionPrice ? money(executionPrice, priceDigits(executionPrice)) : '—'} />
+          <Row label={vm.orderType === 'MARKET' ? 'Price' : vm.orderType === 'LIMIT' ? 'Your limit' : 'Trigger'} value={base ? money(base, priceDigits(base)) : '—'} />
+          {quantity > 0 && base > 0 && fillPrice > 0 && Math.abs(fillPrice - base) > 1e-12 && (
+            <Row label={buying ? 'Est. buy price' : 'Est. sell price'} value={money(fillPrice, priceDigits(fillPrice))} />
+          )}
           <Row label={buying ? 'You get' : 'You sell'} value={quantity > 0 ? `${qty(quantity)} ${vm.selected}` : '—'} />
           <div className="border-t border-dashed border-borderlight pt-2.5">
             <Row label={buying ? 'You pay' : 'You receive'} value={money(total)} strong />
@@ -218,7 +289,7 @@ function OrderTicket(vm: Props) {
             <ArrowRight size={17} />
           </span>
         </button>
-        <p className="text-center text-[11px] text-faint">No trading fees · paper money only</p>
+        <p className="text-center text-[11px] text-faint">No trading fees · market fills can slip up to 0.5% · paper money only</p>
       </div>
     </div>
   );

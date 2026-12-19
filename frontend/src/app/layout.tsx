@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   title: 'Spot Arena — live crypto, fake money',
   description: 'Practice crypto trading with live prices and fake money.',
   manifest: '/manifest.webmanifest',
+  icons: {
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+    shortcut: '/icon.svg',
+    apple: '/icon.svg',
+  },
   appleWebApp: { capable: true, title: 'Spot Arena', statusBarStyle: 'black-translucent' },
 };
 

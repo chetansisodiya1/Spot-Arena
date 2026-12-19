@@ -14,6 +14,8 @@ public final class TradingMath {
     private static final BigDecimal PARTIAL_THRESHOLD = BigDecimal.valueOf(500);
     private static final int MAX_PARTS = 5;
     private static final BigDecimal TEN_THOUSAND = BigDecimal.valueOf(10_000);
+    /** Float-to-decimal rounding noise: 1e-12 relative, never less than 1e-12 absolute. */
+    private static final BigDecimal ROUNDING_TOLERANCE = new BigDecimal("0.000000000001");
 
     private TradingMath() {
     }
@@ -63,6 +65,25 @@ public final class TradingMath {
 
     public static BigDecimal slippageBps(BigDecimal notionalUsd) {
         return Maths.min(MAX_BPS, Maths.div(notionalUsd, BPS_DIVISOR));
+    }
+
+    /**
+     * True when a client-sent amount fits the available balance. The API speaks doubles while
+     * balances are exact decimals, so e.g. 187.999999999999998953 arrives as 188; allow that tiny
+     * rounding overshoot so "Max" / "Sell all" does not fail.
+     */
+    public static boolean withinBalance(BigDecimal requested, BigDecimal available) {
+        if (requested == null || available == null) {
+            return false;
+        }
+        if (requested.compareTo(available) <= 0) {
+            return true;
+        }
+        if (available.signum() <= 0) {
+            return false;
+        }
+        BigDecimal tolerance = available.abs().multiply(ROUNDING_TOLERANCE).max(ROUNDING_TOLERANCE);
+        return requested.subtract(available).compareTo(tolerance) <= 0;
     }
 
     public static BigDecimal executionPrice(BigDecimal mark, String side, BigDecimal notionalUsd) {

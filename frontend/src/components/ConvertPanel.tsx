@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CONVERT_FEE_CAP_USD, CONVERT_FEE_RATE, convertFeeUsd, type ConvertReceipt, type PortfolioView } from '@spotarena/shared';
 import { money, priceDigits, qty } from '@/lib/format';
+import { floorUsd, plainNumber } from '@/lib/order';
 import { useMarketSymbols, usePriceStore } from '@/store/prices';
 import CoinIcon from './CoinIcon';
 import { CloseIcon, SearchIcon } from './Icons';
@@ -70,8 +71,10 @@ export default function ConvertPanel({ portfolio, onConverted, notify }: Props) 
         headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         body: JSON.stringify({ from, to, amount }),
       });
-      const body = (await response.json()) as ConvertReceipt & { message?: string | string[] };
-      if (!response.ok) throw new Error(Array.isArray(body.message) ? body.message[0] : body.message ?? 'Conversion failed');
+      const text = await response.text();
+      let body: (ConvertReceipt & { message?: string | string[] }) | null = null;
+      try { body = JSON.parse(text) as ConvertReceipt & { message?: string | string[] }; } catch { /* handled below */ }
+      if (!response.ok || !body) throw new Error(Array.isArray(body?.message) ? body.message[0] : body?.message ?? 'Conversion failed');
       notify('success', `Converted ${from} → ${to}`, `Received ${to === CASH ? money(body.receive) : `${qty(body.receive)} ${to}`} · fee ${money(body.feeUsd)}`);
       setAmountText('');
       await onConverted();
@@ -92,7 +95,7 @@ export default function ConvertPanel({ portfolio, onConverted, notify }: Props) 
         <div className="rounded-2xl bg-panel2 p-4">
           <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted">
             <span>From</span>
-            <button onClick={() => setAmountText(available > 0 ? String(from === CASH ? Math.floor(available * 100) / 100 : available) : '')} className="num font-semibold hover:text-ink">
+            <button onClick={() => setAmountText(available > 0 ? (from === CASH ? plainNumber(floorUsd(available)) : plainNumber(available)) : '')} className="num font-semibold hover:text-ink">
               Balance: {from === CASH ? money(available) : `${qty(available)} ${from}`} · Max
             </button>
           </div>

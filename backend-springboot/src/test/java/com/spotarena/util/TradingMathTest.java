@@ -7,6 +7,7 @@ import java.math.RoundingMode;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TradingMathTest {
@@ -39,6 +40,16 @@ class TradingMathTest {
     void computesWeightedAverageEntry() {
         assertEquals(0, TradingMath.weightedAverage(d("1"), d("60000"), d("1"), d("70000"))
                 .compareTo(d("65000")));
+    }
+
+    @Test
+    void allowsOnlyTinyRoundingOvershootsInBalances() {
+        assertTrue(TradingMath.withinBalance(d("188"), d("187.999999999999998953")));
+        assertTrue(TradingMath.withinBalance(d("0.12345678901234568"), d("0.123456789012345678")));
+        assertTrue(TradingMath.withinBalance(d("1"), d("1")));
+        assertFalse(TradingMath.withinBalance(d("1.01"), d("1")));
+        assertFalse(TradingMath.withinBalance(d("0.000000000001"), BigDecimal.ZERO));
+        assertTrue(TradingMath.withinBalance(d("0.5"), d("1")));
     }
 
     @Test

@@ -148,14 +148,19 @@ public class TradingServiceImpl implements TradingService {
                 : (leverage.compareTo(BigDecimal.ONE) > 0 || "SHORT".equals(direction) ? "MARGIN" : "SPOT");
         BigDecimal price = BigDecimal.valueOf(market.getPrice(symbol));
         walletsService.ensureWallets(userId);
+        UUID assetId = assetId(symbol);
+
+        boolean closing = ("LONG".equals(direction) && "sell".equalsIgnoreCase(dto.side))
+                || ("SHORT".equals(direction) && "buy".equalsIgnoreCase(dto.side));
+        if (closing) {
+            quantity = clampCloseQuantity(userId, assetId, symbol, marketType, direction, quantity);
+        }
 
         if ("MARKET".equals(type)) {
             return fill(new FillParams(userId, symbol, dto.side, quantity, price, direction, leverage, type,
                     null, dto.idempotencyKey, dto.takeProfitPrice, dto.stopLossPrice,
                     parseTag(dto.strategyTagId), marketType, null, null, false, null));
         }
-
-        UUID assetId = assetId(symbol);
 
         if ("OCO".equals(type)) {
             if (dto.takeProfitPrice == null || dto.stopLossPrice == null) {
@@ -351,6 +356,13 @@ public class TradingServiceImpl implements TradingService {
 
     @Override
     public Views.ConvertQuote quoteConvert(String fromRaw, String toRaw, BigDecimal amount) {
+        ConvertMath quote = quoteConvertMath(fromRaw, toRaw, amount);
+        return new Views.ConvertQuote(quote.from(), quote.to(), quote.amount().doubleValue(),
+                quote.rate().doubleValue(), quote.valueUsd().doubleValue(), quote.fee().doubleValue(),
+                quote.receive().doubleValue(), System.currentTimeMillis());
+    }
+
+    private ConvertMath quoteConvertMath(String fromRaw, String toRaw, BigDecimal amount) {
         String from = "USDC".equals(fromRaw) ? "USDC" : market.normalizeSymbol(fromRaw);
         String to = "USDC".equals(toRaw) ? "USDC" : market.normalizeSymbol(toRaw);
         if (from.equals(to)) {
@@ -368,34 +380,50 @@ public class TradingServiceImpl implements TradingService {
         }
         BigDecimal rate = Maths.div(fromPrice, toPrice);
         BigDecimal receive = Maths.div(valueUsd.subtract(fee), toPrice);
-        return new Views.ConvertQuote(from, to, amount.doubleValue(), rate.doubleValue(),
-                valueUsd.doubleValue(), fee.doubleValue(), receive.doubleValue(), System.currentTimeMillis());
+        return new ConvertMath(from, to, amount, fromPrice, toPrice, valueUsd, rate, fee, receive);
+    }
+
+    private BigDecimal spotSellCapacity(UUID userId, String symbol) {
+        BigDecimal walletBalance = walletsService.getWallet(userId, symbol).balance;
+        if ("USDC".equals(symbol)) {
+            return walletBalance;
+        }
+        return Maths.min(walletBalance,
+                openPositionQuantity(userId, assetId(symbol), "SPOT", "LONG"));
     }
 
     @Override
     @Transactional
     public Views.ConvertReceipt convert(UUID userId, String fromRaw, String toRaw, BigDecimal amountRaw) {
-        Views.ConvertQuote quote = quoteConvert(fromRaw, toRaw, amountRaw);
+        ConvertMath quote = quoteConvertMath(fromRaw, toRaw, amountRaw);
+        BigDecimal available = spotSellCapacity(userId, quote.from());
+        if (available.signum() <= 0) {
+            throw Errors.validation("Insufficient " + quote.from() + " balance");
+        }
+        if (quote.amount().compareTo(available) > 0) {
+            if (!TradingMath.withinBalance(quote.amount(), available)) {
+                throw Errors.validation("Insufficient " + quote.from() + " balance");
+            }
+            // Client sent a double-rounded "Max" amount; convert the exact balance instead.
+            quote = quoteConvertMath(fromRaw, toRaw, available);
+        }
+
         String from = quote.from();
         String to = quote.to();
-        BigDecimal amount = BigDecimal.valueOf(quote.amount());
-        BigDecimal fee = BigDecimal.valueOf(quote.feeUsd());
-
-        Wallet fromWallet = walletsService.getWallet(userId, from);
-        if (fromWallet.balance.compareTo(amount) < 0) {
-            throw Errors.validation("Insufficient " + from + " balance");
-        }
+        BigDecimal amount = quote.amount();
+        BigDecimal fee = quote.fee();
+        long quotedAt = System.currentTimeMillis();
 
         String key = "convert-" + userId + "-" + System.currentTimeMillis();
         List<PreparedFill> legs = new ArrayList<>(2);
         if (!"USDC".equals(from)) {
-            legs.add(prepareFill(new FillParams(userId, from, "sell", amount, priceUsd(from), "LONG",
+            legs.add(prepareFill(new FillParams(userId, from, "sell", amount, quote.fromPrice(), "LONG",
                     BigDecimal.ONE, "MARKET", null, key + "-sell", null, null, null, "SPOT",
                     null, null, true, "USDC".equals(to) ? fee : BigDecimal.ZERO)));
         }
         if (!"USDC".equals(to)) {
-            legs.add(prepareFill(new FillParams(userId, to, "buy", BigDecimal.valueOf(quote.receive()),
-                    priceUsd(to), "LONG", BigDecimal.ONE, "MARKET", null, key + "-buy", null, null,
+            legs.add(prepareFill(new FillParams(userId, to, "buy", quote.receive(),
+                    quote.toPrice(), "LONG", BigDecimal.ONE, "MARKET", null, key + "-buy", null, null,
                     null, "SPOT", null, null, true, fee)));
         }
 
@@ -407,9 +435,14 @@ public class TradingServiceImpl implements TradingService {
 
         Wallet newFrom = walletsService.getWallet(userId, from);
         Wallet newTo = walletsService.getWallet(userId, to);
-        return new Views.ConvertReceipt(from, to, quote.amount(), quote.rate(), quote.valueUsd(),
-                quote.feeUsd(), quote.receive(), quote.quotedAt(), newFrom.balance.doubleValue(),
-                newTo.balance.doubleValue());
+        return new Views.ConvertReceipt(from, to, quote.amount().doubleValue(), quote.rate().doubleValue(),
+                quote.valueUsd().doubleValue(), quote.fee().doubleValue(), quote.receive().doubleValue(),
+                quotedAt, newFrom.balance.doubleValue(), newTo.balance.doubleValue());
+    }
+
+    private record ConvertMath(String from, String to, BigDecimal amount, BigDecimal fromPrice,
+                               BigDecimal toPrice, BigDecimal valueUsd, BigDecimal rate, BigDecimal fee,
+                               BigDecimal receive) {
     }
 
     // ---------- core fill ----------
@@ -519,19 +552,26 @@ public class TradingServiceImpl implements TradingService {
         if (opening) {
             if ("SPOT".equals(marketType)) {
                 BigDecimal cost = notionalValue.add(fee);
-                if (available.compareTo(cost) < 0) {
+                if (!TradingMath.withinBalance(cost, available)) {
                     throw Errors.validation("Insufficient fake cash");
                 }
                 finalCash = cashBalance.subtract(cost);
+                if (finalCash.compareTo(locked) < 0) {
+                    finalCash = locked;
+                }
                 finalAsset = assetBalance.add(quantity);
-                ledger(userId, cashWallet, prepared.cashAssetId(), "TRADE_BUY", cost.negate(), finalCash, symbol);
+                ledger(userId, cashWallet, prepared.cashAssetId(), "TRADE_BUY", finalCash.subtract(cashBalance), finalCash, symbol);
                 ledger(userId, assetWallet, assetId, "TRADE_BUY", quantity, finalAsset, symbol);
             } else {
-                if (available.compareTo(collateral.add(fee)) < 0) {
+                BigDecimal required = collateral.add(fee);
+                if (!TradingMath.withinBalance(required, available)) {
                     throw Errors.validation("Insufficient collateral");
                 }
                 finalLocked = locked.add(collateral);
                 finalCash = cashBalance.subtract(fee);
+                if (finalCash.compareTo(finalLocked) < 0) {
+                    finalCash = finalLocked;
+                }
                 ledger(userId, cashWallet, prepared.cashAssetId(), "MARGIN_OPEN", fee.negate(), finalCash,
                         symbol + " " + leverage.stripTrailingZeros().toPlainString() + "x");
             }
@@ -818,6 +858,34 @@ public class TradingServiceImpl implements TradingService {
     }
 
     // ---------- helpers ----------
+
+    /**
+     * Clamps a closing order that overshoots the held quantity only by float-to-decimal rounding
+     * noise (e.g. a "Sell all" double that arrives 1e-18 above the stored decimal quantity).
+     */
+    private BigDecimal clampCloseQuantity(UUID userId, UUID assetId, String symbol, String marketType,
+                                          String direction, BigDecimal requested) {
+        BigDecimal capacity;
+        if ("SPOT".equals(marketType)) {
+            BigDecimal walletBalance = walletsService.getWallet(userId, symbol).balance;
+            capacity = Maths.min(walletBalance, openPositionQuantity(userId, assetId, marketType, direction));
+        } else {
+            capacity = openPositionQuantity(userId, assetId, marketType, direction);
+        }
+        if (capacity.signum() > 0 && requested.compareTo(capacity) > 0
+                && TradingMath.withinBalance(requested, capacity)) {
+            return capacity;
+        }
+        return requested;
+    }
+
+    private BigDecimal openPositionQuantity(UUID userId, UUID assetId, String marketType, String direction) {
+        return positions
+                .findByUser_IdAndAsset_IdAndMarketTypeAndStatusAndDirection(
+                        userId, assetId, marketType, "OPEN", direction)
+                .map(position -> position.quantity)
+                .orElse(BigDecimal.ZERO);
+    }
 
     private UUID assetId(String symbol) {
         return assets.findIdBySymbol(symbol)
